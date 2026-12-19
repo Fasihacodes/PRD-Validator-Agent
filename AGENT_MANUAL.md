@@ -5,7 +5,7 @@
 Any BSSE student can recreate this PRD Assessment Agent from scratch in under 15 minutes by following these deterministic steps:
 
 ### Step 1: Project Environment & Multi-Format Ingestion Setup
-1. Create a folder named `PRD-Validator-Agent` containing `requirements.txt`, `app.py`, `sample_flawed_prd.md` (the flawed QuickBite PRD used for testing) and `AGENT_MANUAL.md` (this tutorial).
+1. Create a folder named `PRD-Validator-Agent` containing `requirements.txt`, `app.py`, `sample_flawed_prd.md` (the small QuickBite demo PRD loaded by the **Load Flawed Sample PRD** button) and `StudySync_Flawed_PRD.docx` (the main flawed test PRD) and `AGENT_MANUAL.md` (this tutorial).
 2. Add `google-genai`, `streamlit`, `pypdf`, and `python-docx` to `requirements.txt` and install via `python -m pip install -r requirements.txt`.
 3. Obtain a free Gemini API key from **Google AI Studio** (`aistudio.google.com`) or configure `GEMINI_API_KEY` via environment variables / Streamlit secrets.
 4. Configure the LLM client with `gemini-2.5-flash` as the default model (the final test runs used `gemini-3.5-flash`, set in the sidebar), `temperature=0.2`, `max_output_tokens=12000` and a fixed `seed=42` for low-variance, complete evaluations; cap the model's "thinking" tokens with `thinking_budget=2048` so the report is not cut off by `max_output_tokens`; supports `.pdf`, `.docx` (paragraphs + tables), `.md`, `.txt`, and pasted text inputs.
@@ -63,7 +63,10 @@ Place input-validation and prompt-injection defenses at the top of the prompt (`
 
 ## 2. Testing & Iteration Log
 
-The agent was tested against `sample_flawed_prd.md` (*QuickBite Campus Delivery*), which contained planted defects: 4 missing sections (*Out-of-Scope, Dependencies, Risks, Rollout Plan*), a 2-week MVP timeline conflicting with *Drone Delivery* and *Crypto/NFT Rewards*, an unserved persona (*Dr. Sara*), vague requirements (*"seamless", "fast", "etc."*), missing Acceptance Criteria, vanity metrics (*"lots of app downloads"*), and Solution-First Bias (*React Native, GraphQL, AI engine* in the Problem Statement).
+Two flawed PRDs with planted defects were used:
+
+- **`StudySync_Flawed_PRD.docx` (main test PRD, `.docx` with tables).** Used for the baseline, the built-in analyzer bug-fix round and the three Gemini runs. Planted defects: 3 to 4 missing sections (*Out-of-Scope, Dependencies, Risks, Rollout Plan*), a 4-week timeline with 2 junior developers against 10 heavy features, a web-only MVP that needs native iOS/Android features, "100% free forever" against a $50,000 MRR target and a $14.99 Pro tier, a persona on slow Wi-Fi against 4K video streaming, an unserved persona (*Dr. Sarah Ahmed*), a TBD feature (*F-09*), vague requirements (*"intuitive", "blazing-fast", "world-class"*), missing Acceptance Criteria, vanity metrics (*"total app downloads", "daily meme posts"*), feature creep (*NFT badges, metaverse lounge, coffee coupons, meme feed*), solution-first bias (*React Native, LangChain, blockchain in the Problem Statement*), and a document that calls itself *Ready for Engineering Handoff*.
+- **`sample_flawed_prd.md` (QuickBite Campus Delivery, small demo PRD).** Loaded by the **Load Flawed Sample PRD** button for quick demos. Planted defects: 4 missing sections, a 2-week MVP conflicting with *Drone Delivery* and *Crypto/NFT Rewards*, an unserved persona (*Dr. Sara*), vague requirements (*"seamless", "fast", "etc."*), missing Acceptance Criteria, vanity metrics (*"lots of app downloads"*), and solution-first bias (*React Native, GraphQL, AI engine*). The Iteration runs below were done on the StudySync PRD.
 
 | Iteration | Prompt / Architecture Version | Test Input | Observed Misses / Failures | Refinement Made |
 | :--- | :--- | :--- | :--- | :--- |
@@ -97,10 +100,11 @@ Result on `StudySync_Flawed_PRD.docx`: score dropped from an inflated `57/100` t
 *(Remove this section if not submitting a video)*
 
 - **Video Link:** `[INSERT YOUR GOOGLE DRIVE / LOOM / UNLISTED YOUTUBE LINK HERE]`
-- **[0:00 – 0:45] Agent Setup & Architecture:** Walk through `app.py`, explaining the separation between PRD *Verification* rules, *Validation* (PMF, customer alignment, business value) rules, prompt-injection defense, and the low-variance setup (`temperature=0.2`, `seed=42`).
-- **[0:45 – 1:40] Flawed Sample PRD Inspection:** Open `sample_flawed_prd.md` and highlight the planted defects (missing Out-of-Scope/Dependencies/Risks/Rollout, 2-week MVP vs. Drone Delivery/NFT conflict, unserved Dr. Sara persona, vanity KPIs, and missing Acceptance Criteria).
-- **[1:40 – 3:15] Live Agent Run & Key Findings:** Click **Load Flawed Sample PRD** and **Run Validation & Verification**, walking through the `Major Gaps / Re-scope Required` verdict, Section-by-Section scores, Ambiguity Rewrites, and Feature Creep / Solution-First Bias flags.
-- **[3:15 – 4:15] Edge-Case Guardrail & Repeatability:** Paste a non-PRD code snippet to demonstrate the `Invalid Input` guardrail, then re-run the sample PRD to show the verdict and score stay consistent and download the `.md` report.
+- **[0:00 – 0:30] Introduction:** Show the GitHub repository and explain what the agent does.
+- **[0:30 – 1:40] Agent Setup & Architecture:** Walk through `app.py`: the separation between PRD *Verification* rules and *Validation* (PMF, customer alignment, business value) rules, the prompt-injection and invalid-input guardrails, the 0–100 rubric with 85/60 verdict thresholds, the low-variance setup (`temperature=0.2`, `seed=42`), the code-level score/verdict check, and the built-in fallback.
+- **[1:40 – 2:20] Flawed PRD Inspection:** Open `StudySync_Flawed_PRD.docx` and point out the planted defects (4 weeks and 2 junior developers vs. 10 heavy features, web-only vs. native, free forever vs. $50k MRR, TBD feature F-09, vanity KPIs, missing Out-of-Scope/Dependencies/Risks, solution-first Problem Statement).
+- **[2:20 – 3:40] Live Agent Run & Key Findings:** Upload the docx, click **Run Validation & Verification**, and walk through the `Major Gaps / Re-scope Required` verdict, section-by-section scores, contradictions, ambiguity rewrites, Feature Creep / Solution-First Bias flags and the P0/P1/P2 plan.
+- **[3:40 – 4:20] Edge-Case Guardrail & Repeatability:** Paste a non-PRD code snippet to show the `Invalid Input` guardrail, then show the Iteration 3 table (three runs: 16, 15, 15, same verdict) and the downloadable `.md` report.
 
 ---
 
@@ -230,6 +234,6 @@ Output the assessment using this exact Markdown structure:
 | :--- | :--- |
 | `app.py` | Streamlit UI, Gemini call, code-level score/verdict check, built-in heuristic fallback |
 | `requirements.txt` | `google-genai`, `streamlit`, `pypdf`, `python-docx` |
-| `sample_flawed_prd.md` | Flawed QuickBite PRD with planted defects used for testing |
+| `sample_flawed_prd.md` | Small QuickBite demo PRD with planted defects (loaded by the Load Flawed Sample PRD button) |
 | `StudySync_Flawed_PRD.docx` | Second flawed PRD (.docx with tables) used for the Gemini runs and the bug-fix round |
 | `AGENT_MANUAL.md` | This tutorial and testing log |
